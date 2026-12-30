@@ -6,7 +6,7 @@ import { defaultConfig } from 'types/legacy-card-config/default-config';
 
 import { CARD_UPADE_SENSOR, CARD_VERSION, REPOSITORY } from '../const/const';
 import { baseDataKeys } from '../const/data-keys';
-import { combinedFilters } from '../data/car-device-entities';
+import { combinedFilters, matchesChargeSensor } from '../data/car-device-entities';
 import { VehicleCardEditor } from '../legacy-card/editor';
 import { VehicleCard } from '../legacy-card/vehicle-info-card-legacy';
 import {
@@ -60,8 +60,7 @@ const getVehicleEntities = memoizeOne(
       const { prefix, suffix } = combinedFilters[entityName];
 
       if (entityName === 'soc' || entityName === 'maxSoc') {
-        const specialName = entityName === 'soc' ? 'State of Charge' : 'Max State of Charge';
-        const entity = deviceEntities.find((e) => e.original_name === specialName);
+        const entity = deviceEntities.find((e) => matchesChargeSensor(e, entityName));
         if (entity) {
           entityIds[entityName] = {
             entity_id: entity.entity_id,

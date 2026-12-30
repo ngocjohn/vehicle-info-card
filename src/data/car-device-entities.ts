@@ -107,3 +107,22 @@ const sensorDeviceFilters = {
 };
 
 export const combinedFilters = { ...binarySensorsFilters, ...sensorDeviceFilters } as CarEntityFilter;
+
+type ChargeSensorEntry = {
+  entity_id: string;
+  translation_key?: string | null;
+  unique_id?: string | null;
+  original_name?: string | null;
+};
+
+// mbapi2020 localizes original_name. The charge target number also uses max_soc.
+export function matchesChargeSensor(entry: ChargeSensorEntry, key: 'soc' | 'maxSoc'): boolean {
+  if (!entry.entity_id.startsWith('sensor.')) return false;
+  const expected = key === 'soc' ? 'soc' : 'max_soc';
+  if (entry.translation_key) return entry.translation_key === expected;
+
+  // Older registry responses may only expose the VIN-prefixed unique ID.
+  const match = entry.unique_id?.match(/^[a-z0-9]+_(max_soc|soc)$/i);
+  if (match) return match[1].toLowerCase() === expected;
+  return entry.original_name === (key === 'soc' ? 'State of Charge' : 'Max State of Charge');
+}
