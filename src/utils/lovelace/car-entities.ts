@@ -4,7 +4,7 @@ import { CarEntity, EntityRegistryDisplayEntry, fetchEntityRegistry } from 'type
 import { HomeAssistant } from 'types';
 import { CarEntities } from 'types';
 
-import { combinedFilters } from '../../data/car-device-entities';
+import { combinedFilters, matchesChargeSensor } from '../../data/car-device-entities';
 
 export const getCarEntities = memoizeOne(
   async (entry: EntityRegistryDisplayEntry, hass: HomeAssistant): Promise<CarEntities> => {
@@ -22,9 +22,8 @@ export const getCarEntities = memoizeOne(
     for (const [key, val] of Object.entries(combinedFilters)) {
       const { prefix, suffix } = val;
       const matchesEntity = deviceEntities.find((e) => {
-        if (['soc', 'maxSoc'].includes(key)) {
-          const origName = key === 'soc' ? 'State of Charge' : 'Max State of Charge';
-          return e.original_name === origName;
+        if (key === 'soc' || key === 'maxSoc') {
+          return matchesChargeSensor(e, key);
         } else if (prefix) {
           return e.entity_id.startsWith(prefix) && e.entity_id.endsWith(suffix);
         } else {
